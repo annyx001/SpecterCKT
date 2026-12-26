@@ -1,5 +1,11 @@
 {
     "Lua.diagnostics.globals": ["love"],
     "Lua.workspace.checkThirdParty": false,
-    "Lua.runtime.version": "LuaJIT"
+    "Lua.runtime.version": "LuaJIT",
+    "Lua.workspace.library": ["${3rd}/love2d/library"],
+    "Lua.completion.keywordSnippet": "Disable",
+    "editor.inlineSuggest.enabled": false,
+    "editor.quickSuggestions": { "other": "off", "comments": "off", "strings": "off" },
+    "editor.suggestOnTriggerCharacters": false,
+    "editor.parameterHints.enabled": true
 }
