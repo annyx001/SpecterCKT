@@ -15,6 +15,7 @@ function love.update(dt)
 end
 
 function love.draw()
+    
     --Draw game world
     Background.draw()
     Player.draw(player)
