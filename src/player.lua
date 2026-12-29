@@ -96,30 +96,39 @@ end
 function Player.update(player, dt)
     local isMoving = false
 
+    -- Two keys at once would be 1.41x too fast, so slow down (1 / 1.41 = 0.7071)
+    local upOrDown = love.keyboard.isDown("w", "up", "s", "down")
+    local leftOrRight = love.keyboard.isDown("a", "left", "d", "right")
+    local speed = player.movingSpeed 
+
+    if upOrDown and leftOrRight then
+        speed = speed * 0.7071    --speed when moving diagonally
+    end
+
     --Move UP (w or up arrow)
     if love.keyboard.isDown("w") or love.keyboard.isDown("up") then
-        player.y = player.y - player.movingSpeed * dt
+        player.y = player.y - speed * dt
         isMoving = true
         player.currentSprite = "back"
     end
 
     -- Move DOWN (s or down arrow)
     if love.keyboard.isDown("s") or love.keyboard.isDown("down") then
-        player.y = player.y + player.movingSpeed * dt
+        player.y = player.y + speed * dt
         isMoving = true
         player.currentSprite = "front"
     end
 
     -- Move LEFT (a or left arrow)
     if love.keyboard.isDown("a") or love.keyboard.isDown("left") then
-        player.x = player.x - player.movingSpeed * dt
+        player.x = player.x - speed * dt
         isMoving = true
         player.currentSprite = "left"
     end
 
     -- Move RIGHT (d or right arrow)
     if love.keyboard.isDown("d") or love.keyboard.isDown("right") then
-        player.x = player.x + player.movingSpeed * dt
+        player.x = player.x + speed * dt
         isMoving = true
         player.currentSprite = "right"
     end
