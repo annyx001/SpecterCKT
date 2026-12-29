@@ -7,7 +7,12 @@ function Player.new(x, y)
         x = x,                   -- x-coord
         y = y,                   -- y-coord
         currentSprite = "front", -- current sprite to use (default to front facing)
-        movingSpeed = 200        -- normal movement speed (pixels per sec)
+        isMoving = false,
+        movingSpeed = 200,       -- normal movement speed (pixels per sec)
+        walkScaleX = 0.12,       -- scale for walk sprite
+        walkScaleY = 0.12,
+        idleScaleX = 0.10,       -- scale for idle sprite
+        idleScaleY = 0.10
     }
 end
 
@@ -36,32 +41,32 @@ function Player.load(player)
     {
         -- front spritesheet is 1400 x 2416
         front = {
-            frameWidth    = 350,     -- width of each frame in spriteSheet (1400/4 = 350)
-            frameHeight   = 604,     -- height of each frame in spriteSheet (2416/4 = 604)
-            cols          = 4,       -- total columns in spritesheet
-            rows          = 4,       -- total rows in spritesheet
-            totalFrames   = 16,      -- totalFrames
+            frameWidth    = 350,   -- width of each frame in spriteSheet (1400/4 = 350)
+            frameHeight   = 604,   -- height of each frame in spriteSheet (2416/4 = 604)
+            cols          = 4,     -- total columns in spritesheet
+            rows          = 4,     -- total rows in spritesheet
+            totalFrames   = 16,    -- totalFrames
             currentFrame  = 1,
-            frameDuration = 0.075,   -- second per frame (adjust for faster/slower)
+            frameDuration = 0.075, -- second per frame (adjust for faster/slower)
             timer         = 0
         },
 
         -- back spritesheet is 1464 x 2288
         back = {
-            frameWidth    = 366,     -- width of each frame in spriteSheet (1464/4 = 366)
-            frameHeight   = 572,     -- height of each frame in spriteSheet (2288/4 = 572)
-            cols          = 4,       -- total columns in spritesheet
-            rows          = 4,       -- total rows in spritesheet
-            totalFrames   = 16,      -- totalFrames
-            currentFrame  = 1,       -- which frame we currently on
-            frameDuration = 0.075,   -- how long each frame in spritesheet is shown before next frame (adjust for faster/slower)
+            frameWidth    = 366,   -- width of each frame in spriteSheet (1464/4 = 366)
+            frameHeight   = 572,   -- height of each frame in spriteSheet (2288/4 = 572)
+            cols          = 4,     -- total columns in spritesheet
+            rows          = 4,     -- total rows in spritesheet
+            totalFrames   = 16,    -- totalFrames
+            currentFrame  = 1,     -- which frame we currently on
+            frameDuration = 0.075, -- how long each frame in spritesheet is shown before next frame (adjust for faster/slower)
             timer         = 0
         },
 
         -- left spritesheet is 1400 x 2320
         left = {
-            frameWidth    = 350,   -- width of each frame in spriteSheet (1400/a = 350)
-            frameHeight   = 580,   -- height of each frame in spriteSheet (2320/4 = 580)
+            frameWidth    = 350, -- width of each frame in spriteSheet (1400/a = 350)
+            frameHeight   = 580, -- height of each frame in spriteSheet (2320/4 = 580)
             cols          = 4,
             rows          = 4,
             totalFrames   = 16,
@@ -72,23 +77,21 @@ function Player.load(player)
 
         -- right spritesheet is 1400 x 2304
         right = {
-            frameWidth    = 350,   -- width of each frame in spritesheet (1400/4 = 350)
-            frameHeight   = 576,   -- height of each frame in spritesheet (2304/4 = 576)
-            cols          = 4,     -- columns in sheet
-            rows          = 4,     -- rows in sheet
-            totalFrames   = 16,    -- total frames
+            frameWidth    = 350, -- width of each frame in spritesheet (1400/4 = 350)
+            frameHeight   = 576, -- height of each frame in spritesheet (2304/4 = 576)
+            cols          = 4,   -- columns in sheet
+            rows          = 4,   -- rows in sheet
+            totalFrames   = 16,  -- total frames
             currentFrame  = 1,
             frameDuration = 0.075,
             timer         = 0
         }
     }
 
-    player.currentSprite = "front"
-    player.isMoving = false
-    player.walkScaleX = 0.12 -- scale walk sprite's size (x direction)
-    player.walkScaleY = 0.12 -- scale walk sprite's size (y direction)
-    player.idleScaleX = 0.10 -- scale idle sprite's size (x direction)
-    player.idleScaleY = 0.10 -- scale idle sprite's size (y direction)
+    -- Calculate player's size on screen
+    local frame = player.animationSettings.front
+    player.width = frame.frameWidth * player.walkScaleX
+    player.height = frame.frameHeight * player.walkScaleY
 end
 
 -- HELPER FUNCTIONS FOR UPDATING PLAYER
@@ -137,6 +140,27 @@ local function move(player, dt)
     player.isMoving = isMoving
 end
 
+local function keepPlayerOnScreen(player)
+    local halfWidth = player.width / 2
+    local halfHeight = player.height / 2
+
+    -- left/right side of screen
+    if player.x < halfWidth then 
+        player.x = halfWidth
+    end
+    if player.x > SCREEN_WIDTH - halfWidth then
+        player.x = SCREEN_WIDTH - halfWidth
+    end
+
+    -- top/bottom side of screen
+    if player.y < halfHeight then
+        player.y = halfHeight
+    end
+    if player.y > SCREEN_HEIGHT - halfHeight then
+        player.y = SCREEN_HEIGHT - halfHeight
+    end
+end
+
 -- Animate player
 local function animate(player, dt)
     --Update walking animation
@@ -156,6 +180,7 @@ end
 -- UPDATE player
 function Player.update(player, dt)
     move(player, dt)
+    keepPlayerOnScreen(player)
     animate(player, dt)
 end
 
@@ -165,10 +190,8 @@ function Player.draw(player)
 
     -- If player is moving then play the walking animation
     if player.isMoving then
-        local walkSprite = player.walkSprites
-        [player.currentSprite]                                                   -- get current walk sprite sheet (front, back, left or right)
-        local animationSettings = player.animationSettings
-        [player.currentSprite]                                                   -- get animationSettings for current walk sprite
+        local walkSprite = player.walkSprites[player.currentSprite] -- get current walk sprite sheet (front, back, left or right)
+        local animationSettings = player.animationSettings[player.currentSprite] -- get animationSettings for current walk sprite
         local currentFrame = Utils.getFrameCrop(walkSprite, animationSettings)
 
         love.graphics.draw(
